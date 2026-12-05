@@ -71,6 +71,7 @@ Other available programs:
 ```bash
 python parallel.py
 python combined.py
+python dynamic_combined.py
 ```
 
 ## Running Tests
