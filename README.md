@@ -38,8 +38,7 @@ This project is designed to help me develop my Python programming skills while e
 | `utils.py` | Contains reusable input validation and circuit calculation functions. |
 | `dynamic_series.py` | Calculates series circuits with a user-defined number of resistors. |
 | `parallel.py` | Calculates parallel circuits with a user-defined number of resistors. |
-| `combined.py` | Calculates a predefined combined series-parallel circuit. |
-| `dynamic_combined.py` | Allows users to construct nested series-parallel circuits dynamically. |
+| `combined.py` | Allows users to construct nested series-parallel circuits dynamically. |
 | `test_circuits.py` | Contains unit tests for the circuit calculation functions. |
 
 ## Requirements
@@ -72,7 +71,6 @@ Other available programs:
 ```bash
 python parallel.py
 python combined.py
-python dynamic_combined.py
 ```
 
 ## Running Tests

@@ -2,4 +2,7 @@
 name = "pythonproject4"
 version = "0.1.0"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "matplotlib>=3.11.2",
+    "mplcursors>=0.7.1",
+]
