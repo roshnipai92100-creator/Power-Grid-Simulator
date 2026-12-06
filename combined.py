@@ -1,7 +1,8 @@
 # Import util functions
-from utils import get_valid_number, check_power_conservation
+from utils import get_valid_number
 from resistor import Resistor
-from circuit import Circuit
+from circuit import Circuit, ConnectionType
+import circuit_operations as co
 
 MEASUREMENT_UNITS: dict[str, str] = {
     "voltage": 'V',
@@ -9,11 +10,12 @@ MEASUREMENT_UNITS: dict[str, str] = {
     "power": 'W'
 }
 
-def get_component_selections(components: dict[str, Circuit | Resistor]) -> list[tuple[str, Circuit | Resistor]]:
-    selected_components: list[tuple[str, Circuit | Resistor]] = []
-    component_list = list(components.items())
 
-    while len(selected_components) < 2:
+def get_component_selections(components: dict[str, Circuit | Resistor]) -> list[tuple[str, Circuit | Resistor]]:
+    selected_names: list[str] = []
+    component_list: list[tuple[str, Circuit | Resistor]] = list(components.items())
+
+    while len(selected_names) < 2:
         print()
         for i, (name, component) in enumerate(component_list):
             if isinstance(component, Resistor):
@@ -26,45 +28,35 @@ def get_component_selections(components: dict[str, Circuit | Resistor]) -> list[
             print(f"{i + 1}. {name} ({resistance:.3f} Ω)")
         print()
 
-        if not selected_components:
-            resistor_choice: int = get_valid_number("Enter the 1st component: ", positive_only=True, int_only=True)
-        else:
-            resistor_choice: int = get_valid_number("Enter the 2nd component: ", positive_only=True, int_only=True)
+        while True:
+            if not selected_names:
+                resistor_choice: int = get_valid_number("Enter the 1st component: ", positive_only=True, int_only=True)
+            else:
+                resistor_choice: int = get_valid_number("Enter the 2nd component: ", positive_only=True, int_only=True)
 
-        if resistor_choice > len(component_list):
-            print("\nChoose a valid component number")
-            continue
-        elif component_list[resistor_choice - 1] in selected_components:
-            print("\nComponent already chosen")
-            continue
-        selected_components.append(component_list[resistor_choice - 1])
+            try:
+                co.validate_component_selection(resistor_choice, selected_names, component_list)
+            except ValueError as error:
+                print(error)
+                continue
+            else:
+                selected_names.append(component_list[resistor_choice - 1][0])
+                break
 
-    return selected_components
+    return co.get_selected_components(components, selected_names)
 
-def combine_components(components: dict[str, Circuit | Resistor], selected_components: list[tuple[str, Circuit | Resistor]], group_number: int) -> None:
+def get_connection_type() -> ConnectionType:
     while True:
-        connection_type: str = input("\nEnter connection type (series or parallel, s/p for short): ").strip().lower()
-        if connection_type == 's':
-            connection_type = "series"
-        elif connection_type == 'p':
-            connection_type = "parallel"
-        if connection_type not in ("series", "parallel"):
-            print("\nPlease enter a valid connection type")
-            print("Options: series, parallel")
+        connection_type: str = input("\nEnter connection type (series or parallel, s/p for short): ")
+        try:
+            validated_connection_type: ConnectionType = co.validate_connection_type(connection_type)
+        except ValueError as error:
+            print(error)
             continue
-        break
+        else:
+            return validated_connection_type
 
-    group_name: str = f"Group {group_number}"
-
-    new_circuit: Circuit = Circuit(group_name, (connection_type, selected_components[0][1], selected_components[1][1]))
-    components.pop(selected_components[0][0])
-    components.pop(selected_components[1][0])
-
-    components[group_name] = new_circuit
-
-def main() -> None:
-    # Get source voltage and create list for resistor objects
-    voltage: float | int = get_valid_number("Enter source voltage: ")
+def create_resistors() -> tuple[list[Resistor], dict[str, Circuit | Resistor]]:
     resistors: list[Resistor] = []
 
     # Create components dictionary to store groups and the resistors in them
@@ -78,59 +70,33 @@ def main() -> None:
         # Run until valid input
         while True:
             resistor_name: str = input("\nEnter resistance name: ").strip()
-            if any(resistor_name == resistor.name for resistor in resistors):
-                print("\nResistance name already taken")
-                continue
-            elif resistor_name == "":
-                print("\nResistance name cannot be empty")
-                continue
-            elif len(resistor_name) > 12:
-                print("\nResistance name cannot be longer than 12 characters")
-                continue
-            elif resistor_name.lower() in ("series", "parallel"):
-                print("\nResistance name cannot be series or parallel")
-                continue
-            elif "group" in resistor_name.lower():
-                print("\nResistance name cannot include group as it is used in systemic naming and will be confusing")
-                continue
-            elif resistor_name.isnumeric():
-                print("\nResistance name cannot be just a number (must include letters/symbols)")
-                continue
-
             resistor_value: float | int = get_valid_number(f"Enter resistance of {resistor_name}: ", positive_only=True)
 
-            new_resistor: Resistor = Resistor(resistor_name, resistor_value)
-            resistors.append(new_resistor)
+            try:
+                new_resistor: Resistor = co.create_resistor(resistor_name, resistor_value, resistors)
+            except ValueError as error:
+                print(error)
+                continue
+            else:
+                resistors.append(new_resistor)
 
-            components[resistor_name] = new_resistor
-            break
+                components[resistor_name] = new_resistor
+                break
 
-    group_number: int = 1
+    return resistors, components
 
-    while len(components) > 1:
-        selected_components: list[tuple[str, Circuit | Resistor]] = get_component_selections(components)
-        combine_components(components, selected_components, group_number)
-
-        group_number += 1
-
-    main_circuit: Circuit | Resistor = next(iter(components.values()))
-    if isinstance(main_circuit, Resistor):
-        equivalent_resistance: float | int = main_circuit.resistance
-    elif isinstance(main_circuit, Circuit):
-        equivalent_resistance: float | int = main_circuit.calculate_resistance()
-    else:
-        raise TypeError("\nComponents must be resistor or circuit objects")
-
+def display_circuit_results(equivalent_resistance: float | int, total_power: float | int, total_current: float | int, kvl_law: str, kcl_law: str, power_conservation: str, resistors: list[Resistor]) -> None:
     print(f"\nEquivalent Resistance: {equivalent_resistance:.3f} Ω")
-
-    total_power: float | int = main_circuit.calculate_power(voltage)
-    total_current: float | int = voltage / equivalent_resistance
 
     print("----------------------------------------------")
     print("Resistor     Voltage     Current     Power")
     print("----------------------------------------------")
     for resistor in resistors:
         resistor_name: str = resistor.name
+
+        if resistor.voltage is None or resistor.current is None or resistor.power is None:
+            raise RuntimeError("\nResistor attributes not updated")
+
         resistor_voltage: float | int = resistor.voltage
         resistor_current: float | int = resistor.current
         resistor_power: float | int = resistor.power
@@ -142,21 +108,33 @@ def main() -> None:
         print()
     print("----------------------------------------------")
 
-    source_power: float | int = voltage * total_current
-
-    if isinstance(main_circuit, Circuit):
-        kvl_law, kcl_law = main_circuit.check_circuit_laws(voltage)
-    elif isinstance(main_circuit, Resistor):
-        kvl_law, kcl_law = "N/A", "N/A"
-    else:
-        raise TypeError("\nComponents must be resistor or circuit objects")
-
-    power_conservation: str = check_power_conservation(total_power, source_power)
-
-    print(f"\nTotal Current: {total_current:.3f} A")
+    print(f"\nTotal Power: {total_power:.3f} W")
+    print(f"Total Current: {total_current:.3f} A")
     print(f"\nKVL Law: {kvl_law}")
     print(f"KCL Law: {kcl_law}")
     print(f"Conservation of Power: {power_conservation}")
+
+def main() -> None:
+    # Get source voltage and create list for resistor objects
+    voltage: float | int = get_valid_number("Enter source voltage: ")
+
+    resistors, components = create_resistors()
+
+    group_number: int = 1
+
+    while len(components) > 1:
+        selected_components: list[tuple[str, Circuit | Resistor]] = get_component_selections(components)
+
+        connection_type: ConnectionType = get_connection_type()
+        co.combine_components(components, selected_components, group_number, connection_type)
+
+        group_number += 1
+
+    main_circuit: Circuit | Resistor = next(iter(components.values()))
+
+    equivalent_resistance, total_power, total_current, kvl_law, kcl_law, power_conservation = co.calculate_circuit_results(main_circuit, voltage)
+
+    display_circuit_results(equivalent_resistance, total_power, total_current, kvl_law, kcl_law, power_conservation, resistors)
 
 if __name__ == "__main__":
     main()

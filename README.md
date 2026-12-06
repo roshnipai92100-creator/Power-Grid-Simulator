@@ -39,7 +39,7 @@ This project is designed to help me develop my Python programming skills while e
 | `dynamic_series.py` | Calculates series circuits with a user-defined number of resistors. |
 | `parallel.py` | Calculates parallel circuits with a user-defined number of resistors. |
 | `combined.py` | Allows users to construct nested series-parallel circuits dynamically. |
-| `test_circuits.py` | Contains unit tests for the circuit calculation functions. |
+| `test_utils.py` | Contains unit tests for the circuit calculation functions. |
 
 ## Requirements
 
@@ -81,7 +81,7 @@ The project uses Python's built-in `unittest` framework.
 Run the test suite:
 
 ```bash
-python -m unittest test_circuits.py -v
+python -m unittest test_utils.py -v
 ```
 
 ## Concepts Used
