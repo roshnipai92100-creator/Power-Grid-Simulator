@@ -33,13 +33,13 @@ This project is designed to help me develop my Python programming skills while e
 
 ## Project Structure
 
-| File | Purpose |
-|---|---|
-| `utils.py` | Contains reusable input validation and circuit calculation functions. |
+| File                | Purpose |
+|---------------------|---|
+| `utils.py`          | Contains reusable input validation and circuit calculation functions. |
 | `dynamic_series.py` | Calculates series circuits with a user-defined number of resistors. |
-| `parallel.py` | Calculates parallel circuits with a user-defined number of resistors. |
-| `combined.py` | Allows users to construct nested series-parallel circuits dynamically. |
-| `test_utils.py` | Contains unit tests for the circuit calculation functions. |
+| `parallel.py`       | Calculates parallel circuits with a user-defined number of resistors. |
+| `combined.py`       | Allows users to construct nested series-parallel circuits dynamically. |
+| `test_utils.py`     | Contains unit tests for the circuit calculation functions. |
 
 ## Requirements
 
@@ -81,7 +81,7 @@ The project uses Python's built-in `unittest` framework.
 Run the test suite:
 
 ```bash
-python -m unittest test_utils.py -v
+python -m unittest test_circuits.py -v
 ```
 
 ## Concepts Used
