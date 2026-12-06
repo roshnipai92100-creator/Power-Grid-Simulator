@@ -1,52 +1,80 @@
 # Power Grid Simulator
 
-A Python-based electrical circuit calculator that simulates basic resistor circuits and calculates important electrical values using Ohm's Law and Kirchhoff's Laws.
+A Python-based electrical circuit simulator designed to calculate and analyze electrical circuits using fundamental electrical engineering principles.
 
-This project is designed to help me develop my Python programming skills while exploring electrical engineering concepts.
+Power Grid Simulator is being developed with a focus on object-oriented programming, modular design, and accurate electrical calculations.
 
 ## Features
 
-### 1. Series Circuit Calculator
-- Accepts a source voltage and multiple resistor values.
-- Calculates total resistance and current.
-- Calculates the voltage drop across each resistor.
-- Checks Kirchhoff's Voltage Law (KVL).
+### Circuit Calculations
 
-### 2. Parallel Circuit Calculator
-- Accepts a source voltage and multiple resistor values.
-- Calculates equivalent resistance.
-- Calculates current through each resistor.
-- Calculates total current and power.
-- Checks Kirchhoff's Current Law (KCL).
+- Calculate equivalent resistance in series circuits.
+- Calculate equivalent resistance in parallel circuits.
+- Build combined series-parallel circuits.
+- Dynamically combine components into nested circuits.
+- Calculate voltage, current, and power for individual resistors.
+- Calculate total circuit current and power.
 
-### 3. Combined Circuit Calculator
-- Calculates a circuit containing one resistor in series with two parallel resistors.
-- Calculates total resistance, current, voltage drops, branch currents, and power.
-- Checks KVL and KCL.
+### Object-Oriented Circuit Modeling
 
-### 4. Dynamic Mixed Circuit Calculator
-- Allows users to create circuits using multiple resistors.
-- Allows components to be combined in series or parallel.
-- Supports nested series-parallel circuit configurations.
-- Uses recursion to calculate equivalent resistance.
-- Automatically displays the equivalent resistance of the completed circuit.
+- `Resistor` class for representing individual resistors.
+- `Circuit` class for representing series, parallel, and nested circuits.
+- Support for nested circuits using tuples and other `Circuit` objects.
+- Recursive calculations for complex circuit structures.
+- Validation of circuit components and configurations.
+
+### Electrical Law Verification
+
+- Kirchhoff's Voltage Law (KVL).
+- Kirchhoff's Current Law (KCL).
+- Conservation of Power.
+
+### AC Calculations
+
+- Calculate instantaneous AC values.
+- Calculate RMS values.
+- Calculate signal periods.
+- Generate AC waveforms.
+
+### Visualization
+
+- Circuit-related plotting functionality.
+- Additional visualization features are planned for future releases.
+
+## Technologies
+
+- Python
+- Object-Oriented Programming (OOP)
+- Matplotlib
+- mplcursors
+- `unittest` for automated testing
 
 ## Project Structure
 
-| File                | Purpose |
-|---------------------|---|
-| `utils.py`          | Contains reusable input validation and circuit calculation functions. |
-| `dynamic_series.py` | Calculates series circuits with a user-defined number of resistors. |
-| `parallel.py`       | Calculates parallel circuits with a user-defined number of resistors. |
-| `combined.py`       | Allows users to construct nested series-parallel circuits dynamically. |
-| `test_utils.py`     | Contains unit tests for the circuit calculation functions. |
-
-## Requirements
-
-- Python 3.12 or newer.
-- No external Python packages are required.
+| File | Purpose |
+|---|---|
+| `resistor.py` | Resistor class and resistor calculations |
+| `circuit.py` | Circuit class and nested circuit calculations |
+| `circuit_operations.py` | Circuit creation, combination, validation, and result calculations |
+| `combined.py` | Terminal-based interface for dynamically constructing circuits |
+| `series.py` | Series circuit calculations |
+| `parallel.py` | Parallel circuit calculations |
+| `ac.py` | AC calculations and waveform generation |
+| `plotting.py` | Plotting and visualization functionality |
+| `utils.py` | Shared input validation and electrical law checks |
+| `test_resistor.py` | Resistor class tests |
+| `test_circuit.py` | Circuit class tests |
+| `test_terminal_ui.py` | Terminal interface and circuit operation tests |
+| `test_utils.py` | Circuit law and AC calculation tests |
 
 ## Getting Started
+
+### Requirements
+
+- Python version compatible with the project configuration in `pyproject.toml`.
+- Dependencies listed in the project configuration.
+
+### Installation
 
 Clone the repository:
 
@@ -60,52 +88,55 @@ Navigate into the project directory:
 cd Power-Grid-Simulator
 ```
 
-Run a calculator:
+Install the project's dependencies according to its `pyproject.toml` configuration.
+
+### Running the Simulator
+
+Run the terminal-based combined circuit simulator:
 
 ```bash
-python dynamic_series.py
-```
-
-Other available programs:
-
-```bash
-python parallel.py
 python combined.py
-python dynamic_combined.py
 ```
 
-## Running Tests
+## Testing
 
 The project uses Python's built-in `unittest` framework.
 
-Run the test suite:
+Run the full test suite with:
 
 ```bash
-python -m unittest test_circuits.py -v
+python -m unittest discover
 ```
 
-## Concepts Used
+## Roadmap
 
-- Ohm's Law
-- Series and parallel resistance
-- Kirchhoff's Voltage Law (KVL)
-- Kirchhoff's Current Law (KCL)
-- Python functions and dictionaries
-- Input validation and exception handling
-- Recursion
-- Unit testing
+- [x] Series circuit calculations
+- [x] Parallel circuit calculations
+- [x] Combined circuit calculations
+- [x] Object-oriented resistor model
+- [x] Object-oriented circuit model
+- [x] Nested circuit support
+- [x] Dynamic circuit construction
+- [x] KVL and KCL verification
+- [x] Conservation of Power verification
+- [x] AC calculations and waveform generation
+- [x] Separation of circuit operations from the terminal interface
+- [ ] Develop a graphical user interface (GUI)
+- [ ] Implement a structured circuit builder
+- [ ] Implement a drag-and-drop visual circuit builder
+- [ ] Improve circuit visualization
+- [ ] Package the application for easy installation and distribution
 
-## Current Limitations
+## Releases
 
-The dynamic mixed-circuit calculator currently calculates equivalent resistance. Calculating individual voltage drops, branch currents, and power throughout arbitrary nested circuits is a potential future improvement.
+- **Latest: v0.6.0 — Codebase Refactoring and Cleanup:** Improved project organization and separation of circuit operations from the terminal interface.
 
-## Future Improvements
-
-- Calculate voltage and current throughout dynamically constructed mixed circuits.
-- Add power calculations for individual components.
-- Expand circuit validation and testing.
-- Explore more advanced electrical circuit configurations.
+See the [GitHub Releases](https://github.com/roshnipai92100-creator/Power-Grid-Simulator/releases) page for updates and older releases.
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+See the [LICENSE](https://github.com/roshnipai92100-creator/Power-Grid-Simulator/blob/main/LICENSE) for licensing information.
+
+---
+
+**Coding Is a Tool, Not My Ceiling.**
